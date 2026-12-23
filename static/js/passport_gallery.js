@@ -20,6 +20,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var currentVariantKey = data.firstVariantKey || null;
     var current = 0;
 
+    // Путь фото выбранного цвета ДЛЯ ЗАКАЗА: путь из данных (img/...),
+    // не URL и не чертёж — корзина сама обернёт его через url_for.
+    function colorPhotoPath() {
+        if (data.colorPaths && data.colorPaths[currentColor]) {
+            return data.colorPaths[currentColor];
+        }
+        return data.basePath || '';
+    }
+
     // Чертежи текущего варианта (длины); нет своих — общие из gallery_extra
     function extrasFor() {
         if (currentVariantKey && data.variants[currentVariantKey] && data.variants[currentVariantKey].length) {
@@ -56,8 +65,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!slides.length) return;
         current = (i + slides.length) % slides.length;
         if (imgEl) imgEl.src = slides[current];
-        var imgInput = document.querySelector('.js-image-input');
-        if (imgInput) imgInput.value = slides[current];
+        // ВАЖНО: поле картинки заказа здесь НЕ трогаем —
+        // в заказ всегда идёт фото цвета, а не чертёж на экране
         if (counter) counter.textContent = (current + 1) + ' / ' + slides.length;
         Array.prototype.forEach.call(thumbsBox.children, function (b, k) {
             b.classList.toggle('active', k === current);
@@ -88,7 +97,13 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.style.backgroundColor = btn.dataset.color;
     });
 
-    // Смена варианта (длины / Стандарт-Премиум): заказ + чертёж + описание
+    // Записать путь фото цвета в заказ
+    function syncCartImage() {
+        var imgInput = document.querySelector('.js-image-input');
+        if (imgInput) imgInput.value = colorPhotoPath();
+    }
+
+    // Смена варианта (длины / Стандарт-Премиум): чертёж + описание. Картинку заказа не трогаем
     document.querySelectorAll('.js-variant').forEach(function (btn, idx) {
         btn.addEventListener('click', function () {
             document.querySelectorAll('.js-variant').forEach(function (b) { b.classList.remove('active'); });
@@ -108,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Смена цвета: фото цвета + те же чертежи. Больше ничего
+    // Смена цвета: фото цвета + те же чертежи + путь фото в заказ
     document.querySelectorAll('.js-color').forEach(function (btn) {
         btn.addEventListener('click', function () {
             document.querySelectorAll('.js-color').forEach(function (b) { b.classList.remove('active'); });
@@ -123,17 +138,19 @@ document.addEventListener('DOMContentLoaded', function () {
             var nameEl = document.querySelector('.js-color-name');
             if (nameEl) nameEl.textContent = btn.dataset.value;
 
+            syncCartImage();
             renderThumbs(slidesFor(currentColor));
             showSlide(0);
         });
     });
 
-    // Старт: подпись активного варианта в заказ + лента первого цвета
+    // Старт: активный вариант в заказ + путь фото первого цвета в заказ + лента
     var activeV = document.querySelector('.js-variant.active');
     if (activeV) {
         var vInput0 = document.querySelector('.js-variant-input');
         if (vInput0) vInput0.value = activeV.dataset.value;
     }
+    syncCartImage();
     renderThumbs(slidesFor(currentColor));
     showSlide(0);
 });
