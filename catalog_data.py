@@ -216,7 +216,7 @@ SNOW_GUARD_CATALOG = {
 FENCES_CATALOG = {
     "f-001": {
         "title": "Кровельное ограждение Барьер 1",
-        "image": "img/f-001.png",
+        "image": "img/cover_barrier1.png",
         "cover": "img/cover_barrier1.png",  # обложка в каталоге; нет файла — убери строку
         "description": "Кровельное ограждение Барьер 1. Пределы применения и комплект зависят от исполнения и высоты.",
         "characteristics": {
@@ -239,7 +239,7 @@ FENCES_CATALOG = {
             "standard": {"label": "Стандарт", "note": "усиленное покрытие",
                          "description": "Ограждение Барьер 1, исполнение Стандарт: усиленное полимерное покрытие, увеличенный ресурс."},
             "premium":  {"label": "Премиум",  "note": "максимальная прочность",
-                         "description": "Ограждение Барьер 1, исполнение Премиум: максимальная прочность — для объектов с повышенными требованиями."}
+                         "description": "Ограждение Барьер 1, исполнение Премиум: максимальная прочность — для объектов с повышенными требованиями. Комплектуется плоскоовальной трубой."}
         },
         # ===== ВЫСОТА =====
         # Работает как метраж у снегозадержателей: меняет чертёж в галерее,
@@ -259,7 +259,7 @@ FENCES_CATALOG = {
     },
     "f-002": {
         "title": "Кровельное ограждение Барьер 1 комбинированный (с функцией снегозадержания)",
-        "image": "img/f-002.png",
+        "image": "img/cover_barrier1_kombi.png",
         "cover": "img/cover_barrier1_kombi.png",
         "description": "Ограждение Барьер 1 комбинированный: совмещает функции кровельного ограждения и снегозадержания.",
         "characteristics": {
@@ -268,19 +268,19 @@ FENCES_CATALOG = {
         },
         "colors": SHARED_COLORS,
         "color_images": {
-            "shokolad": "img/f-002_shokolad.png",
-            "vishnya":  "img/f-002_vishnya.png",
-            "sinii":    "img/f-002_sinii.png",
-            "zelenyi":  "img/f-002_zelenyi.png",
-            "graphit":  "img/f-002_graphit.png"
+            "shokolad": "img/f-001_shokolad.png",
+            "vishnya":  "img/f-001_vishnya.png",
+            "sinii":    "img/f-001_sinii.png",
+            "zelenyi":  "img/f-001_zelenyi.png",
+            "graphit":  "img/f-001_graphit.png"
         },
         "grades": {
             "econom":   {"label": "Эконом",   "note": "базовое исполнение",
                          "description": "Барьер 1 комбинированный, исполнение Эконом: базовая комплектация для стандартных кровель."},
             "standard": {"label": "Стандарт", "note": "усиленное покрытие",
-                         "description": "Барьер 1 комбинированный, исполнение Стандарт: усиленное полимерное покрытие, увеличенный ресурс."},
+                         "description": "Барьер 1 комбинированный, исполнение Стандарт: усиленное, увеличенный ресурс."},
             "premium":  {"label": "Премиум",  "note": "максимальная прочность",
-                         "description": "Барьер 1 комбинированный, исполнение Премиум: максимальная прочность для ответственных объектов."}
+                         "description": "Барьер 1 комбинированный, исполнение Премиум: комплектуется плоскоовальной трубой повышенной прочности."}
         },
         "variants": {
             "h_600":  {"label": "600 мм",  "note": "высота ограждения 600 мм",
@@ -307,7 +307,7 @@ FENCES_CATALOG = {
         "colors": SHARED_COLORS,
         "color_images": {
             "shokolad": "img/f-003_shokolad.png",
-            "vishnya":  "img/f-003_vishnya.png",
+            "vishnya":  "img/f-003_shokolad.png",
             "sinii":    "img/f-003_sinii.png",
             "zelenyi":  "img/f-003_zelenyi.png",
             "graphit":  "img/f-003_graphit.png"
