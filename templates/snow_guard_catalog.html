@@ -85,12 +85,15 @@
 
          <div class="catalog-grid">
             {% for code, item in items.items() %}
+            {# Обложка: фото формы товара ("cover"), нет её — общая картинка ("image") #}
+            {% set cover = item.get('cover') or item['image'] %}
             <div class="product-card">
                 <div class="card-image-wrapper">
-                    <img src="{{ url_for('static', filename=item['image']) }}"
+                    <img src="{{ url_for('static', filename=cover) }}"
                          alt="{{ item['title'] }}"
                          class="card-image"
-                         onerror="this.src='https://via.placeholder.com/400x300?text=Снегозадержатель'">
+                         data-base-image="{{ url_for('static', filename=item['image']) }}"
+                         onerror="this.onerror=null; this.src=this.dataset.baseImage;">
                 </div>
                 <div class="card-body">
                     <h3 class="card-title">{{ item['title'] }}</h3>
