@@ -57,6 +57,7 @@
         .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
         .card-title { font-size: 1.2rem; color: #2c3e50; margin: 0 0 10px 0; }
         .card-price { font-size: 1.4rem; color: #e74c3c; font-weight: bold; margin: 15px 0; }
+        .card-price-note { font-style: italic; color: #7f8c8d; font-weight: 600; font-size: 1.05rem; }
 
         .card-btn {
             margin-top: auto;
@@ -87,14 +88,18 @@
             {% for code, item in items.items() %}
             <div class="product-card">
                 <div class="card-image-wrapper">
-                    <img src="{{ url_for('static', filename=item['image']) }}"
+                    <img src="{{ url_for('static', filename=item.get('cover', item['image'])) }}"
                          alt="{{ item['title'] }}"
                          class="card-image"
-                         onerror="this.src='https://via.placeholder.com/400x300?text=Ограждение'">
+                         onerror="this.onerror=null; this.style.visibility='hidden';">
                 </div>
                 <div class="card-body">
                     <h3 class="card-title">{{ item['title'] }}</h3>
+                    {% if item.get('price') %}
                     <p class="card-price">{{ item['price'] }} ₽</p>
+                    {% else %}
+                    <p class="card-price card-price-note">Цена по запросу</p>
+                    {% endif %}
                     <a href="/fence/{{ code }}" class="card-btn">Подробнее</a>
                 </div>
             </div>
