@@ -186,12 +186,14 @@
 
     {# --- Данные для JS: собираем здесь, отдаём одним JSON-блоком --- #}
     {% set color_data = {} %}
+    {% set color_paths = {} %}
     {% for c in item.colors %}
         {% set p = color_images.get(c.slug, item.image) %}
         {% set plist = p if (p is iterable and p is not string) else [p] %}
         {% set urls = [] %}
         {% for x in plist %}{% set _ = urls.append(url_for('static', filename=x)) %}{% endfor %}
         {% set _ = color_data.update({c.slug: urls}) %}
+        {% set _ = color_paths.update({c.slug: plist[0]}) %}
     {% endfor %}
 
     {% set extras_urls = [] %}
@@ -286,7 +288,9 @@
 
     <script type="application/json" id="g-data">{{ {
         'base': url_for('static', filename=item.image),
+        'basePath': item.image,
         'colors': color_data,
+        'colorPaths': color_paths,
         'extras': extras_urls,
         'variants': variants_data,
         'variantOrder': variant_order,
