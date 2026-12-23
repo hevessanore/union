@@ -12,6 +12,9 @@ def normalize_image(image):
     if not image:
         return ''
     image = image.strip().lstrip('/')
+    # если пришёл полный URL со статикой — отрезаем префикс
+    if image.startswith('static/'):
+        image = image[len('static/'):]
     if image.startswith('img/'):
         return image
     return 'img/' + image
@@ -51,7 +54,10 @@ def add_to_cart():
     code = request.form.get('code', '')
     item = SNOW_GUARD_CATALOG.get(code, {})
     name = item.get('title') or request.form.get('name', 'Товар без названия')
-    image = item.get('image') or normalize_image(request.form.get('image', ''))
+
+    # Сначала картинка, присланная с карточки (картинка выбранного цвета),
+    # каталог — только как запаска, если поле пустое.
+    image = normalize_image(request.form.get('image', '')) or item.get('image') or ''
     price = item.get('price') or request.form.get('price') or None
     variant = request.form.get('variant', '')
     color = request.form.get('color', '')
