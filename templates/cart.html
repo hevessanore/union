@@ -133,17 +133,16 @@
             {% set img = item.image or '' %}
             {% set img_src = img if (img.startswith('/static') or img.startswith('http')) else (url_for('static', filename=img) if img else '') %}
             <div class="cart-item">
-                <img src="{{ img_src if img_src else 'https://via.placeholder.com/120x120?text=Товар' }}"
-                     alt="{{ item.name }}" class="cart-item-image"
-                     onerror="this.onerror=null; this.src='https://via.placeholder.com/120x120?text=Товар'">
+                <img src="{{ img_src }}" alt="{{ item.name }}" class="cart-item-image"
+                     onerror="this.onerror=null; this.style.visibility='hidden';">
                 <div class="cart-item-info">
                     <h3>{{ item.name }}</h3>
                     <span class="code">Арт.: {{ item.code or '-' }}</span>
-                    {% if item.variant or item.color %}
+                    {% if item.variant or item.grade or item.color %}
                     <span class="opts">
                         {% if item.variant %}{{ item.variant }}{% endif %}
-                        {% if item.variant and item.color %}, {% endif %}
-                        {% if item.color %}{{ item.color }}{% endif %}
+                        {% if item.grade %}{% if item.variant %}, {% endif %}{{ item.grade }}{% endif %}
+                        {% if item.color %}{% if item.variant or item.grade %}, {% endif %}{{ item.color }}{% endif %}
                     </span>
                     {% endif %}
                 </div>

@@ -21,23 +21,84 @@
             flex-wrap: wrap;
         }
 
-        .passport-image-wrapper { flex: 1 1 400px; min-width: 300px; }
-        .passport-image {
-            display: block;
-            width: 100%;
-            height: auto;
+        /* ===== Галерея ===== */
+        .gallery { flex: 1 1 400px; min-width: 300px; }
+        .gallery-main {
+            position: relative;
             border-radius: 8px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             background-color: #eee;
+            overflow: hidden;
         }
+        .gallery-main img {
+            display: block;
+            width: 100%;
+            height: auto;
+            min-height: 200px;
+            object-fit: contain;
+            background: #eee;
+            user-select: none;
+        }
+        .g-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px; height: 40px;
+            border: none; border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            font-size: 24px; line-height: 1;
+            color: #2c3e50; cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+        .g-arrow:hover { background: #fff; }
+        .g-prev { left: 10px; }
+        .g-next { right: 10px; }
+        .g-counter {
+            position: absolute;
+            bottom: 10px; right: 12px;
+            background: rgba(0,0,0,0.55);
+            color: #fff;
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        .g-thumbs {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .g-thumb {
+            flex: 0 0 auto;
+            width: 64px; height: 64px;
+            padding: 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+        .g-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .g-thumb:hover { border-color: #999; }
+        .g-thumb.active { border-color: #e74c3c; }
 
         .passport-info { flex: 1 1 300px; min-width: 280px; }
         h1 { color: #2c3e50; margin-top: 0; }
         .passport-code { color: #999; font-size: 0.95rem; margin-bottom: 10px; }
         .passport-desc { color: #555; line-height: 1.6; font-size: 1.05rem; }
         .passport-price { font-size: 1.8rem; color: #e74c3c; font-weight: bold; margin: 25px 0; }
+        .price-note {
+            font-size: 1.3rem;
+            color: #7f8c8d;
+            font-style: italic;
+            font-weight: 600;
+            margin: 25px 0;
+        }
 
-        /* Переключатель типа: Стандарт / Премиум */
         .option-label { font-weight: 600; color: #2c3e50; display: block; margin-bottom: 10px; font-size: 1rem; }
         .variant-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
         .variant-btn {
@@ -50,7 +111,7 @@
         .variant-btn .v-name { font-weight: 700; color: #2c3e50; display: block; }
         .variant-btn .v-note { font-size: 0.85rem; color: #7f8c8d; }
 
-        /* Кружки выбора цвета */
+        /* ===== Выбор цвета ===== */
         .color-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
         .color-swatch {
             width: 44px; height: 44px; border-radius: 50%;
@@ -118,27 +179,79 @@
 <body>
     {% include 'nav.html' %}
 
+    {% set color_images = item.get('color_images', {}) %}
+    {% set first_color = item.colors[0] if item.colors else None %}
+    {% set initial_photo = color_images.get(first_color.slug, item.image) if first_color else item.image %}
+    {% if initial_photo is not string %}{% set initial_photo = initial_photo[0] %}{% endif %}
+
+    {# --- Данные для JS: собираем здесь, отдаём одним JSON-блоком --- #}
+    {% set color_data = {} %}
+    {% set color_paths = {} %}
+    {% for c in item.colors %}
+        {% set p = color_images.get(c.slug, item.image) %}
+        {% set plist = p if (p is iterable and p is not string) else [p] %}
+        {% set urls = [] %}
+        {% for x in plist %}{% set _ = urls.append(url_for('static', filename=x)) %}{% endfor %}
+        {% set _ = color_data.update({c.slug: urls}) %}
+        {% set _ = color_paths.update({c.slug: plist[0]}) %}
+    {% endfor %}
+
+    {% set extras_urls = [] %}
+    {% for e in item.get('gallery_extra', []) %}{% set _ = extras_urls.append(url_for('static', filename=e)) %}{% endfor %}
+
+    {% set variants_data = {} %}
+    {% set variant_order = [] %}
+    {% for key, v in item.get('variants', {}).items() %}
+        {% set urls = [] %}
+        {% for e in v.get('images', []) %}{% set _ = urls.append(url_for('static', filename=e)) %}{% endfor %}
+        {% set _ = variants_data.update({key: urls}) %}
+        {% set _ = variant_order.append(key) %}
+    {% endfor %}
+
     <main class="container">
         <div class="passport">
             <div class="passport-layout">
-                <div class="passport-image-wrapper">
-                    <img src="{{ url_for('static', filename=item.image) }}"
-                         alt="{{ item.title }}"
-                         class="passport-image"
-                         onerror="this.src='https://via.placeholder.com/800x600?text=Ограждение'">
+                <div class="gallery">
+                    <div class="gallery-main" id="gallery-main">
+                        <img src="{{ url_for('static', filename=initial_photo) }}"
+                             alt="{{ item.title }}"
+                             class="passport-image"
+                             data-base-image="{{ url_for('static', filename=item.image) }}"
+                             onerror="this.onerror=null; this.src=this.dataset.baseImage;">
+                        <button type="button" class="g-arrow g-prev" title="Предыдущее">&#8249;</button>
+                        <button type="button" class="g-arrow g-next" title="Следующее">&#8250;</button>
+                        <div class="g-counter" id="g-counter"></div>
+                    </div>
+                    <div class="g-thumbs" id="g-thumbs"></div>
                 </div>
                 <div class="passport-info">
                     <p class="passport-code">Артикул: {{ code }}</p>
                     <h1>{{ item.title }}</h1>
-                    <p class="passport-desc">{{ item.description }}</p>
+                    <p class="passport-desc" id="item-desc">{{ item.description }}</p>
 
-                    {% if item.variants %}
-                    <span class="option-label">Тип исполнения:</span>
+                    {% if item.get('grades') %}
+                    <span class="option-label">Исполнение:</span>
+                    <div class="variant-row">
+                        {% for key, g in item.grades.items() %}
+                        <button type="button"
+                                class="variant-btn js-grade {{ 'active' if loop.first else '' }}"
+                                data-value="{{ g.label }}"
+                                data-desc="{{ g.get('description', '') }}">
+                            <span class="v-name">{{ g.label }}</span>
+                            {% if g.note %}<span class="v-note">{{ g.note }}</span>{% endif %}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if item.get('variants') %}
+                    <span class="option-label">Выберите высоту:</span>
                     <div class="variant-row">
                         {% for key, v in item.variants.items() %}
                         <button type="button"
                                 class="variant-btn js-variant {{ 'active' if loop.first else '' }}"
-                                data-value="{{ v.label }}">
+                                data-value="{{ v.label }}"
+                                data-desc="{{ v.get('description', '') }}">
                             <span class="v-name">{{ v.label }}</span>
                             {% if v.note %}<span class="v-note">{{ v.note }}</span>{% endif %}
                         </button>
@@ -152,18 +265,19 @@
                         {% for c in item.colors %}
                         <button type="button"
                                 class="color-swatch js-color {{ 'active' if loop.first else '' }}"
-                                style="background-color: {{ c.hex }};"
+                                data-color="{{ c.hex }}"
+                                data-slug="{{ c.slug }}"
                                 data-value="{{ c.name }}"
                                 title="{{ c.name }}"></button>
                         {% endfor %}
                     </div>
-                    <div class="color-name">Выбрано: <b class="js-color-name">{{ first_color }}</b></div>
+                    <div class="color-name">Выбрано: <b class="js-color-name">{{ first_color.name if first_color else '' }}</b></div>
                     {% endif %}
 
                     {% if item.price %}
                     <p class="passport-price">{{ item.price }} ₽ / шт.</p>
                     {% else %}
-                    <p class="passport-price" style="color:#7f8c8d; font-style:italic;">Цена по запросу</p>
+                    <p class="price-note">Цена по запросу</p>
                     {% endif %}
                 </div>
             </div>
@@ -172,9 +286,10 @@
         <form action="/fence/add-to-cart" method="POST" class="form-section js-cart-form">
             <input type="hidden" name="code" value="{{ code }}">
             <input type="hidden" name="name" value="{{ item.title }}">
-            <input type="hidden" name="image" value="{{ item.image }}">
-            <input type="hidden" name="variant" class="js-variant-input" value="{{ first_variant }}">
-            <input type="hidden" name="color" class="js-color-input" value="{{ first_color }}">
+            <input type="hidden" name="image" class="js-image-input" value="{{ initial_photo }}">
+            <input type="hidden" name="grade" class="js-grade-input" value="">
+            <input type="hidden" name="variant" class="js-variant-input" value="">
+            <input type="hidden" name="color" class="js-color-input" value="{{ first_color.name if first_color else '' }}">
             <div class="quantity-row">
                 <label for="quantity">Кол-во шт.:</label>
                 <input type="number" id="quantity" name="quantity" value="1" min="1" required>
@@ -187,66 +302,17 @@
         </div>
     </main>
 
-    <script>
-        var imgEl = document.querySelector('.passport-image');
-        var baseName = imgEl ? imgEl.dataset.base : '';
-
-        // Заливка кружков цветом (цвет берём из data-атрибута)
-        document.querySelectorAll('.js-color').forEach(function (btn) {
-            btn.style.backgroundColor = btn.dataset.color;
-        });
-
-        // Картинка: тип + цвет → если файла нет, остаётся общая
-        function updateImage() {
-            if (!imgEl || !baseName) return;
-            var vBtn = document.querySelector('.js-variant.active');
-            var cBtn = document.querySelector('.js-color.active');
-            var vk = vBtn ? (vBtn.dataset.key || '') : '';
-            var cs = cBtn ? (cBtn.dataset.slug || '') : '';
-            if (vk && cs) {
-                tryExt(baseName + '_' + vk + '_' + cs);
-            } else {
-                imgEl.src = baseName + '.png';
-            }
-        }
-
-        // Пробуем .png, затем .jpg, затем откат на общую картинку
-        function tryExt(pathNoExt) {
-            var probe = new Image();
-            probe.onload = function () { imgEl.src = pathNoExt + '.png'; };
-            probe.onerror = function () {
-                var probeJpg = new Image();
-                probeJpg.onload = function () { imgEl.src = pathNoExt + '.jpg'; };
-                probeJpg.onerror = function () { imgEl.src = baseName + '.png'; };
-                probeJpg.src = pathNoExt + '.jpg';
-            };
-            probe.src = pathNoExt + '.png';
-        }
-
-        // Переключение "Стандарт / Премиум"
-        document.querySelectorAll('.js-variant').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.js-variant').forEach(function (b) { b.classList.remove('active'); });
-                btn.classList.add('active');
-                document.querySelector('.js-variant-input').value = btn.dataset.value;
-                updateImage();
-            });
-        });
-
-        // Переключение цвета
-        document.querySelectorAll('.js-color').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.js-color').forEach(function (b) { b.classList.remove('active'); });
-                btn.classList.add('active');
-                document.querySelector('.js-color-input').value = btn.dataset.value;
-                var nameEl = document.querySelector('.js-color-name');
-                if (nameEl) nameEl.textContent = btn.dataset.value;
-                updateImage();
-            });
-        });
-
-        // Первичная загрузка: подставить картинку под дефолтный выбор (если есть)
-        updateImage();
-    </script>
+    <script type="application/json" id="g-data">{{ {
+        'base': url_for('static', filename=item.image),
+        'basePath': item.image,
+        'colors': color_data,
+        'colorPaths': color_paths,
+        'extras': extras_urls,
+        'variants': variants_data,
+        'variantOrder': variant_order,
+        'currentColor': first_color.slug if first_color else '_base',
+        'firstVariantKey': variant_order[0] if variant_order else none
+    } | tojson }}</script>
+    <script src="{{ url_for('static', filename='js/passport_gallery.js') }}" defer></script>
 </body>
 </html>
