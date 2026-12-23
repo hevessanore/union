@@ -11,7 +11,6 @@
         h1 { color: #2c3e50; margin-top: 0; margin-bottom: 8px; }
         .subtitle { color: #7f8c8d; margin-bottom: 30px; }
 
-        /* Плашки сообщений */
         .flash {
             max-width: 700px;
             margin: 0 auto 24px;
@@ -131,10 +130,12 @@
         {% if cart and cart|length > 0 %}
         <div class="cart-list">
             {% for item in cart %}
+            {% set img = item.image or '' %}
+            {% set img_src = img if (img.startswith('/static') or img.startswith('http')) else (url_for('static', filename=img) if img else '') %}
             <div class="cart-item">
-                <img src="{% if item.image %}{{ url_for('static', filename=item.image) }}{% else %}https://via.placeholder.com/120x120?text=Товар{% endif %}"
+                <img src="{{ img_src if img_src else 'https://via.placeholder.com/120x120?text=Товар' }}"
                      alt="{{ item.name }}" class="cart-item-image"
-                     onerror="this.src='https://via.placeholder.com/120x120?text=Товар'">
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/120x120?text=Товар'">
                 <div class="cart-item-info">
                     <h3>{{ item.name }}</h3>
                     <span class="code">Арт.: {{ item.code or '-' }}</span>
